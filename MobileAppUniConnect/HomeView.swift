@@ -1,0 +1,161 @@
+//
+//  HomeView.swift
+//  MobileAppUniConnect
+//
+//  Created by lames on 06/04/2026.
+//
+
+import SwiftUI
+
+struct HomeView: View {
+    private let events = EventItem.sampleFeed
+    @State private var selectedCategory = "All"
+    @State private var rsvpEventIds: Set<UUID> = []
+
+    private var categories: [String] {
+        ["All"] + Array(Set(events.map(\.category))).sorted()
+    }
+
+    private var filteredEvents: [EventItem] {
+        guard selectedCategory != "All" else { return events }
+        return events.filter { $0.category == selectedCategory }
+    }
+
+    var body: some View {
+        List {
+            Section {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(categories, id: \.self) { category in
+                            CategoryChip(
+                                title: category,
+                                isSelected: selectedCategory == category
+                            ) {
+                                selectedCategory = category
+                            }
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+            } header: {
+                Text("Filter")
+            }
+
+            Section {
+                ForEach(filteredEvents) { event in
+                    NavigationLink {
+                        EventDetailView(
+                            event: event,
+                            isRSVPed: rsvpEventIds.contains(event.id)
+                        ) {
+                            toggleRSVP(for: event.id)
+                        }
+                    } label: {
+                        EventRow(
+                            event: event,
+                            isRSVPed: rsvpEventIds.contains(event.id)
+                        )
+                    }
+                }
+            } header: {
+                Text("Upcoming")
+            }
+        }
+        .listStyle(.insetGrouped)
+        .navigationTitle("Home")
+        .navigationBarTitleDisplayMode(.large)
+    }
+
+    private func toggleRSVP(for eventId: UUID) {
+        if rsvpEventIds.contains(eventId) {
+            rsvpEventIds.remove(eventId)
+        } else {
+            rsvpEventIds.insert(eventId)
+        }
+    }
+}
+
+private struct EventRow: View {
+    let event: EventItem
+    let isRSVPed: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(event.title)
+                        .font(.headline)
+                    Text(event.societyName)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    HStack {
+                        Label(event.dateSummary, systemImage: "clock")
+                        Spacer(minLength: 0)
+                        Label(event.locationSummary, systemImage: "mappin.and.ellipse")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                if isRSVPed {
+                    Text("RSVP")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.green)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct EventDetailView: View {
+    let event: EventItem
+    let isRSVPed: Bool
+    let onToggleRSVP: () -> Void
+
+    private var seatsRemaining: Int {
+        event.attendeeLimit - event.currentAttendees
+    }
+
+    var body: some View {
+        List {
+            Section("Overview") {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(event.title)
+                        .font(.title3.weight(.semibold))
+                    Text(event.societyName)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Text(event.details)
+                        .font(.body)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 4)
+            }
+
+            Section("Details") {
+                Label(event.dateSummary, systemImage: "clock")
+                Label(event.locationSummary, systemImage: "mappin.and.ellipse")
+                Label("\(seatsRemaining) seats remaining", systemImage: "person.2")
+            }
+
+            Section {
+                Button(isRSVPed ? "Cancel RSVP" : "RSVP to Event") {
+                    onToggleRSVP()
+                }
+                .foregroundStyle(isRSVPed ? .red : Theme.accent)
+            }
+        }
+        .listStyle(.insetGrouped)
+        .navigationTitle("Event")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+
+#Preview {
+    NavigationStack {
+        HomeView()
+    }
+}
