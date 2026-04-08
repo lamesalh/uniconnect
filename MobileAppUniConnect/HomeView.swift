@@ -24,6 +24,32 @@ struct HomeView: View {
     var body: some View {
         List {
             Section {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        HomeStatCard(
+                            symbol: "calendar.badge.clock",
+                            title: "Upcoming",
+                            value: "\(filteredEvents.count)"
+                        )
+                        HomeStatCard(
+                            symbol: "checkmark.circle",
+                            title: "RSVP",
+                            value: "\(rsvpEventIds.count)"
+                        )
+                    }
+
+                    HStack(spacing: 10) {
+                        quickActionButton(title: "Campus", symbol: "building.2")
+                        quickActionButton(title: "Academic", symbol: "book")
+                        quickActionButton(title: "Sport", symbol: "figure.run")
+                    }
+                }
+                .padding(.vertical, 4)
+            } header: {
+                Text("Overview")
+            }
+
+            Section {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(categories, id: \.self) { category in
@@ -55,6 +81,8 @@ struct HomeView: View {
                             event: event,
                             isRSVPed: rsvpEventIds.contains(event.id)
                         )
+                        .cardChrome()
+                        .padding(.vertical, 3)
                     }
                 }
             } header: {
@@ -64,6 +92,20 @@ struct HomeView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("Home")
         .navigationBarTitleDisplayMode(.large)
+    }
+
+    private func quickActionButton(title: String, symbol: String) -> some View {
+        Button {
+            selectedCategory = title
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(.caption.weight(.semibold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(Theme.groupedSurface())
+                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+        }
+        .buttonStyle(.plain)
     }
 
     private func toggleRSVP(for eventId: UUID) {
@@ -106,6 +148,27 @@ private struct EventRow: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
+    }
+}
+
+private struct HomeStatCard: View {
+    let symbol: String
+    let title: String
+    let value: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: symbol)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+            Text(value)
+                .font(.title3.weight(.bold))
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardChrome()
     }
 }
 

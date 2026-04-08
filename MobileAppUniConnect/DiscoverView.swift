@@ -31,6 +31,23 @@ struct DiscoverView: View {
     var body: some View {
         List {
             Section {
+                HStack(spacing: 12) {
+                    DiscoverHighlightCard(
+                        symbol: "person.3.fill",
+                        title: "Joined",
+                        value: "\(joinedSocietyIds.count)"
+                    )
+                    DiscoverHighlightCard(
+                        symbol: "bolt.fill",
+                        title: "Matches",
+                        value: "\(filtered.count)"
+                    )
+                }
+            } header: {
+                Text("Highlights")
+            }
+
+            Section {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(categories, id: \.self) { category in
@@ -84,6 +101,8 @@ struct DiscoverView: View {
                             }
                         }
                         .padding(.vertical, 4)
+                        .cardChrome()
+                        .padding(.vertical, 3)
                     }
                 }
             } header: {
@@ -101,6 +120,26 @@ struct DiscoverView: View {
         } else {
             joinedSocietyIds.insert(societyId)
         }
+    }
+}
+
+private struct DiscoverHighlightCard: View {
+    let symbol: String
+    let title: String
+    let value: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Image(systemName: symbol)
+                .foregroundStyle(Theme.accent)
+            Text(value)
+                .font(.title3.weight(.bold))
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardChrome()
     }
 }
 

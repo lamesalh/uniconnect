@@ -23,6 +23,10 @@ enum Theme {
     static func cardBackground() -> Color {
         Color(uiColor: .systemBackground)
     }
+
+    static func symbolTintBackground() -> Color {
+        Color.accentColor.opacity(0.14)
+    }
 }
 
 struct PrimaryButtonStyle: ButtonStyle {
@@ -71,5 +75,16 @@ struct FormFieldStyle: ViewModifier {
 extension View {
     func formFieldChrome() -> some View {
         modifier(FormFieldStyle())
+    }
+
+    func cardChrome() -> some View {
+        self
+            .padding(Theme.cardPadding)
+            .background(Theme.cardBackground())
+            .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous)
+                    .strokeBorder(Color(uiColor: .separator), lineWidth: 0.8)
+            )
     }
 }

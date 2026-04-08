@@ -23,7 +23,7 @@ struct MainTabView: View {
                 HomeView()
             }
             .tabItem {
-                Label("Home", systemImage: "house")
+                Label("Home", systemImage: selectedTab == .home ? "house.fill" : "house")
             }
             .tag(Tab.home)
 
@@ -31,7 +31,7 @@ struct MainTabView: View {
                 DiscoverView()
             }
             .tabItem {
-                Label("Discover", systemImage: "magnifyingglass")
+                Label("Discover", systemImage: selectedTab == .discover ? "sparkle.magnifyingglass" : "magnifyingglass")
             }
             .tag(Tab.discover)
 
@@ -39,7 +39,7 @@ struct MainTabView: View {
                 CalendarView()
             }
             .tabItem {
-                Label("Calendar", systemImage: "calendar")
+                Label("Calendar", systemImage: selectedTab == .calendar ? "calendar.circle.fill" : "calendar")
             }
             .tag(Tab.calendar)
 
@@ -47,11 +47,12 @@ struct MainTabView: View {
                 AccountView()
             }
             .tabItem {
-                Label("Account", systemImage: "person")
+                Label("Account", systemImage: selectedTab == .account ? "person.crop.circle.fill" : "person")
             }
             .tag(Tab.account)
         }
         .tint(Theme.accent)
+        .animation(.easeInOut(duration: 0.18), value: selectedTab)
     }
 }
 
