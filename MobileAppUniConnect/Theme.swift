@@ -1,13 +1,7 @@
-//
-//  Theme.swift
-//  MobileAppUniConnect
-//
-//  Created by lames on 06/04/2026.
-//
+// Shared spacing, colours, and a couple of reusable button/card looks so the app feels consistent.
 
 import SwiftUI
 
-/// Shared layout and styling constants for a minimal, non-decorative UI (solid surfaces only).
 enum Theme {
     static let cornerRadius: CGFloat = 10
     static let cardPadding: CGFloat = 16
