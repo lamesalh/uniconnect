@@ -31,10 +31,7 @@
 		B10000000000000000000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000005 /* Assets.xcassets */; };
 		B10000000000000000000006 /* events.json in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000006 /* events.json */; };
 		B10000000000000000000007 /* societies.json in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000007 /* societies.json */; };
-		F20000000000000000000001 /* PersistenceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000011 /* PersistenceModels.swift */; };
-		F20000000000000000000002 /* CampusWeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000012 /* CampusWeatherService.swift */; };
-		F20000000000000000000003 /* CampusLocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000013 /* CampusLocationManager.swift */; };
-		F20000000000000000000004 /* MapBrowseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000014 /* MapBrowseView.swift */; };
+		F30000000000000000000001 /* SavedItemsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F30000000000000000000011 /* SavedItemsStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -63,10 +60,7 @@
 		A10000000000000000000005 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A10000000000000000000006 /* events.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = events.json; sourceTree = "<group>"; };
 		A10000000000000000000007 /* societies.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = societies.json; sourceTree = "<group>"; };
-		F20000000000000000000011 /* PersistenceModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceModels.swift; sourceTree = "<group>"; };
-		F20000000000000000000012 /* CampusWeatherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CampusWeatherService.swift; sourceTree = "<group>"; };
-		F20000000000000000000013 /* CampusLocationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CampusLocationManager.swift; sourceTree = "<group>"; };
-		F20000000000000000000014 /* MapBrowseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapBrowseView.swift; sourceTree = "<group>"; };
+		F30000000000000000000011 /* SavedItemsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedItemsStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -105,20 +99,17 @@
 				438497FE7CDA42D6ADF86A2C /* AuthError.swift */,
 				91EDB665B6DC4D17BBECDEE1 /* AuthenticationCoordinator.swift */,
 				411F4B5256D0490A9F94977C /* CalendarView.swift */,
-				F20000000000000000000013 /* CampusLocationManager.swift */,
-				F20000000000000000000012 /* CampusWeatherService.swift */,
 				3714907CA8B7439EAF11CBA8 /* CategoryChip.swift */,
 				BD41CBBBB35B4F56B46E95A0 /* ContentView.swift */,
 				541CF70564154FB898B0AA26 /* CreateAccountView.swift */,
 				BF13CB4DA28D4105A4F1FCE7 /* DiscoverView.swift */,
 				B18DE96C98584E8E92CF2FBD /* HomeView.swift */,
 				FAA42BBC50C74D3189A40E05 /* JSONCatalog.swift */,
-				F20000000000000000000014 /* MapBrowseView.swift */,
 				8C012DE1B7324DF48E9DCA82 /* KeychainCredentialStore.swift */,
 				50443B7C8D13458FBBA3A486 /* LocalAuthBackend.swift */,
 				C50ACABC308D4B6E8A7CC8AA /* MainTabView.swift */,
 				89FEF4DC90864AAE949DBC2C /* PasswordHasher.swift */,
-				F20000000000000000000011 /* PersistenceModels.swift */,
+				F30000000000000000000011 /* SavedItemsStore.swift */,
 				04C7FA3E16184DDE99D1B772 /* SignInView.swift */,
 				A10000000000000000000001 /* Theme.swift */,
 				A10000000000000000000002 /* WelcomeView.swift */,
@@ -215,21 +206,18 @@
 				DBC2A30A2BFA4C03B7BB72E6 /* AuthError.swift in Sources */,
 				657A9223CEB8490292295D2E /* AuthenticationCoordinator.swift in Sources */,
 				98AC5355522D451394208A52 /* CalendarView.swift in Sources */,
-				F20000000000000000000003 /* CampusLocationManager.swift in Sources */,
-				F20000000000000000000002 /* CampusWeatherService.swift in Sources */,
 				C386E0B648C24FADA0FDCE3D /* CategoryChip.swift in Sources */,
 				7971D19053A04DC289E451BC /* ContentView.swift in Sources */,
 				A5D8485840524327873B6A5B /* CreateAccountView.swift in Sources */,
 				7927E76E84D2491081D4CFF1 /* DiscoverView.swift in Sources */,
 				11FC800E14684BB3A52F273E /* HomeView.swift in Sources */,
 				E265520A305E48F88D3F1067 /* JSONCatalog.swift in Sources */,
-				F20000000000000000000004 /* MapBrowseView.swift in Sources */,
 				D83A1FCA9FDF4D1DB906339F /* KeychainCredentialStore.swift in Sources */,
 				D93ADA7EAEEF45AA892B3209 /* LocalAuthBackend.swift in Sources */,
 				CE29F3DD44EE4523A34A766D /* MainTabView.swift in Sources */,
 				75AEF9014223413BB2DF0D5F /* MobileAppUniConnectApp.swift in Sources */,
 				1BF1F650121B40F699049DD9 /* PasswordHasher.swift in Sources */,
-				F20000000000000000000001 /* PersistenceModels.swift in Sources */,
+				F30000000000000000000001 /* SavedItemsStore.swift in Sources */,
 				1E3EB939C43E4270B3C9EAF1 /* SignInView.swift in Sources */,
 				B10000000000000000000001 /* Theme.swift in Sources */,
 				B10000000000000000000002 /* WelcomeView.swift in Sources */,
@@ -374,7 +362,6 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "UniConnect uses your location to show approximate distance to events and your position on the campus map.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -403,7 +390,6 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "UniConnect uses your location to show approximate distance to events and your position on the campus map.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
