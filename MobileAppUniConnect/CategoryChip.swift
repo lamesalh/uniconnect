@@ -1,9 +1,3 @@
-//
-//  CategoryChip.swift
-//  MobileAppUniConnect
-//
-//  Created by lames on 07/04/2026.
-//
 
 import SwiftUI
 

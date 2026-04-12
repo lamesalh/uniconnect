@@ -1,15 +1,14 @@
-//
-//  CalendarView.swift
-//  MobileAppUniConnect
-//
-//  Created by lames on 06/04/2026.
-//
+// Calendar tab: DatePicker + List of events (List / ForEach pattern from the SwiftUI list lab).
 
 import SwiftUI
 
 struct CalendarView: View {
-    private let events = EventItem.sampleFeed
+    @Environment(JSONCatalog.self) private var catalog
     @State private var selectedDate = Date.now
+
+    private var events: [EventItem] {
+        catalog.events
+    }
 
     var body: some View {
         List {
@@ -80,7 +79,6 @@ private struct CalendarEventDetailView: View {
 }
 
 #Preview {
-    NavigationStack {
-        CalendarView()
-    }
+    MainTabView()
+        .environment(AppState())
 }

@@ -1,9 +1,4 @@
-//
-//  ContentView.swift
-//  MobileAppUniConnect
-//
-//  Created by lames on 06/04/2026.
-//
+// Picks the main tab view after sign-in, otherwise shows the welcome stack (NavigationStack like Lab 3).
 
 import SwiftUI
 

@@ -1,45 +1,69 @@
-//
-//  WelcomeView.swift
-//  MobileAppUniConnect
-//
-//  Created by lames on 06/04/2026.
-//
-
 import SwiftUI
 
 struct WelcomeView: View {
+    private let tips: [WelcomeTip] = [
+        WelcomeTip(
+            symbol: "person.3.sequence",
+            title: "Societies in one feed",
+            detail: "Search by interest, see member counts, and save societies you care about."
+        ),
+        WelcomeTip(
+            symbol: "calendar.badge.clock",
+            title: "Plan around real dates",
+            detail: "Filter events by category and RSVP so your week stays organised."
+        ),
+        WelcomeTip(
+            symbol: "lock.shield",
+            title: "Privacy-minded sign-in",
+            detail: "Password digests live in the Keychain; society and event listings load from JSON in the app bundle, as in typical native Swift lab work."
+        ),
+    ]
+
+    @State private var selectedTip = 0
+    @AppStorage("welcomeWantsReminders") private var wantsReminders = false
+    @AppStorage("welcomeWantsSocietyAlerts") private var wantsSocietyAlerts = true
+
     var body: some View {
-        VStack(alignment: .leading, spacing: Theme.sectionSpacing) {
-            Spacer(minLength: 32)
-
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 10) {
-                    Image(systemName: "person.3.sequence.fill")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
-                        .padding(10)
-                        .background(Theme.symbolTintBackground())
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-
-                    Text("UniConnect")
-                        .font(.largeTitle.weight(.bold))
-                        .accessibilityAddTraits(.isHeader)
-                }
-
-                Text("Clubs and societies in one place.")
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Campus Societies")
+                    .font(.largeTitle.weight(.bold))
+                    .accessibilityAddTraits(.isHeader)
+                Text("Clubs, societies, and open events for a busy UK campus week.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.bottom, 20)
 
-                HStack(spacing: 14) {
-                    FeaturePill(symbol: "calendar.badge.plus", title: "Events")
-                    FeaturePill(symbol: "person.2.badge.plus", title: "Societies")
-                    FeaturePill(symbol: "bell.badge", title: "Updates")
+            TabView(selection: $selectedTip) {
+                ForEach(Array(tips.enumerated()), id: \.offset) { index, tip in
+                    WelcomeTipCard(tip: tip)
+                        .padding(.vertical, 6)
+                        .tag(index)
                 }
             }
-            .cardChrome()
+            .tabViewStyle(.page(indexDisplayMode: .always))
+            .frame(height: 200)
+            .padding(.bottom, 8)
 
-            Spacer()
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Tailor your experience")
+                    .font(.headline)
+                Toggle("Show event reminders in Account", isOn: $wantsReminders)
+                    .tint(Theme.accent)
+                Toggle("Highlight society updates on Home", isOn: $wantsSocietyAlerts)
+                    .tint(Theme.accent)
+                Text("These choices are stored on this device only and help you explore the interface before you sign in.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.groupedSurface())
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+            Spacer(minLength: 24)
 
             VStack(spacing: 12) {
                 NavigationLink {
@@ -63,18 +87,32 @@ struct WelcomeView: View {
     }
 }
 
-private struct FeaturePill: View {
+private struct WelcomeTip: Hashable {
     let symbol: String
     let title: String
+    let detail: String
+}
+
+private struct WelcomeTipCard: View {
+    let tip: WelcomeTip
 
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: symbol)
-                .font(.caption.weight(.semibold))
-            Text(title)
-                .font(.caption.weight(.medium))
+        VStack(alignment: .leading, spacing: 12) {
+            Image(systemName: tip.symbol)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(Theme.accent)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(tip.title)
+                .font(.headline)
+            Text(tip.detail)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundStyle(.secondary)
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Color(uiColor: .secondarySystemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 

@@ -1,9 +1,4 @@
-//
-//  SignInView.swift
-//  MobileAppUniConnect
-//
-//  Created by lames on 06/04/2026.
-//
+// Email + password sign-in; checks are duplicated lightly here for instant feedback before hitting the backend enum.
 
 import SwiftUI
 
@@ -14,6 +9,7 @@ struct SignInView: View {
     @State private var email = ""
     @State private var password = ""
     @State private var errorMessage: String?
+    @State private var isBusy = false
 
     var body: some View {
         ScrollView {
@@ -42,9 +38,16 @@ struct SignInView: View {
                 }
 
                 Button(action: attemptSignIn) {
-                    Text("Sign in")
+                    if isBusy {
+                        ProgressView()
+                            .tint(.white)
+                            .frame(maxWidth: .infinity)
+                    } else {
+                        Text("Sign in")
+                    }
                 }
                 .buttonStyle(PrimaryButtonStyle())
+                .disabled(isBusy)
                 .padding(.top, 8)
             }
             .padding(Theme.cardPadding)
@@ -57,22 +60,33 @@ struct SignInView: View {
                 Button("Back") {
                     dismiss()
                 }
+                .disabled(isBusy)
             }
         }
     }
 
     private func attemptSignIn() {
-        let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, trimmed.contains("@") else {
-            errorMessage = "Enter a valid email address."
-            return
+        Task { @MainActor in
+            let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty, trimmed.contains("@") else {
+                errorMessage = AuthError.invalidEmail.localizedDescription
+                return
+            }
+            guard password.count >= 6 else {
+                errorMessage = AuthError.passwordTooShort(minimum: 6).localizedDescription
+                return
+            }
+            isBusy = true
+            errorMessage = nil
+            let result = AuthenticationCoordinator.signIn(email: trimmed, password: password)
+            isBusy = false
+            switch result {
+            case .success(let uid):
+                appState.completeSignIn(sessionUserId: uid, displayEmail: trimmed)
+            case .failure(let error):
+                errorMessage = error.localizedDescription
+            }
         }
-        guard password.count >= 6 else {
-            errorMessage = "Password must be at least 6 characters."
-            return
-        }
-        errorMessage = nil
-        appState.completeSignIn()
     }
 }
 

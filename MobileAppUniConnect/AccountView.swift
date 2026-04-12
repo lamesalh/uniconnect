@@ -1,14 +1,11 @@
-//
-//  AccountView.swift
-//  MobileAppUniConnect
-//
-//  Created by lames on 06/04/2026.
-//
+// Account tab: @AppStorage for welcome toggles and profile text (simple persistence, no database).
 
 import SwiftUI
 
 struct AccountView: View {
     @Environment(AppState.self) private var appState
+    @AppStorage("welcomeWantsReminders") private var welcomeWantsReminders = false
+    @AppStorage("welcomeWantsSocietyAlerts") private var welcomeWantsSocietyAlerts = true
     @State private var notificationsEnabled = true
     @State private var reminderEnabled = true
     @State private var selectedInterests: Set<String> = ["Academic", "Sport"]
@@ -25,14 +22,19 @@ struct AccountView: View {
                         .accessibilityHidden(true)
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Student account")
+                        Text(appState.displayEmail ?? "Student account")
                             .font(.headline)
-                        Text("Signed in")
+                        Text("Signed in on this device")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
                 }
                 .padding(.vertical, 8)
+            }
+
+            Section("From welcome") {
+                Toggle("Event reminders preference", isOn: $welcomeWantsReminders)
+                Toggle("Society highlights preference", isOn: $welcomeWantsSocietyAlerts)
             }
 
             Section("Preferences") {
@@ -43,7 +45,7 @@ struct AccountView: View {
                     interestsView
                 }
                 NavigationLink("Edit profile") {
-                    profileEditorView
+                    ProfileEditorView()
                 }
             }
 
@@ -98,10 +100,6 @@ struct AccountView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private var profileEditorView: some View {
-        ProfileEditorView()
-    }
-
     private func toggleInterest(_ interest: String) {
         if selectedInterests.contains(interest) {
             selectedInterests.remove(interest)
@@ -112,22 +110,28 @@ struct AccountView: View {
 }
 
 private struct ProfileEditorView: View {
-    @State private var fullName = "Lamiss Abdelkader"
-    @State private var course = "Computer Science"
-    @State private var year = "Year 3"
-    @State private var bio = "Interested in societies, events, and collaborative learning."
+    @AppStorage("profileFullName") private var fullName = ""
+    @AppStorage("profileCourse") private var course = ""
+    @AppStorage("profileYear") private var year = ""
+    @AppStorage("profileBio") private var bio = ""
 
     var body: some View {
         List {
             Section("Profile") {
-                TextField("Full name", text: $fullName)
-                TextField("Course", text: $course)
-                TextField("Study year", text: $year)
+                TextField("Full name", text: $fullName, prompt: Text("Your name"))
+                TextField("Course", text: $course, prompt: Text("e.g. Computer Science"))
+                TextField("Study year", text: $year, prompt: Text("e.g. Year 2"))
             }
 
             Section("Bio") {
                 TextField("About you", text: $bio, axis: .vertical)
                     .lineLimit(3...5)
+            }
+
+            Section {
+                Text("Stored with @AppStorage on this device (same idea as the welcome toggles).")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .listStyle(.insetGrouped)

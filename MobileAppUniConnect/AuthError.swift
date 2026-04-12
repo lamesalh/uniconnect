@@ -1,5 +1,3 @@
-// Friendly errors for the auth forms — everything maps to a sentence people can actually read.
-
 import Foundation
 
 enum AuthError: LocalizedError, Equatable {

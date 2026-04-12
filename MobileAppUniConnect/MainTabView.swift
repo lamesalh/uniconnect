@@ -1,14 +1,10 @@
-//
-//  MainTabView.swift
-//  MobileAppUniConnect
-//
-//  Created by lames on 06/04/2026.
-//
+// Tab bar after login: each tab has its own NavigationStack. JSONCatalog is shared with .environment (from module examples).
 
 import SwiftUI
 
 struct MainTabView: View {
     @State private var selectedTab: Tab = .home
+    @State private var catalog = JSONCatalog()
 
     enum Tab: Hashable {
         case home
@@ -53,6 +49,10 @@ struct MainTabView: View {
         }
         .tint(Theme.accent)
         .animation(.easeInOut(duration: 0.18), value: selectedTab)
+        .environment(catalog)
+        .task {
+            catalog.reloadFromBundle()
+        }
     }
 }
 

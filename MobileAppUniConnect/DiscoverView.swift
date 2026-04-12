@@ -1,17 +1,17 @@
-//
-//  DiscoverView.swift
-//  MobileAppUniConnect
-//
-//  Created by lames on 06/04/2026.
-//
+// Discover societies: searchable List, NavigationLink to detail, joined IDs in UserDefaults (same pattern as RSVP on Home).
 
 import SwiftUI
 
 struct DiscoverView: View {
+    @Environment(JSONCatalog.self) private var catalog
+
     @State private var query = ""
     @State private var selectedCategory = "All"
     @State private var joinedSocietyIds: Set<UUID> = []
-    private let societies = SocietySummary.sampleList
+
+    private var societies: [SocietySummary] {
+        catalog.societies
+    }
 
     private var categories: [String] {
         ["All"] + Array(Set(societies.map(\.category))).sorted()
@@ -112,6 +112,9 @@ struct DiscoverView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("Discover")
         .searchable(text: $query, prompt: "Search societies or categories")
+        .onAppear {
+            joinedSocietyIds = SavedItemsStore.loadJoinedSocietyIds()
+        }
     }
 
     private func toggleJoin(for societyId: UUID) {
@@ -120,6 +123,7 @@ struct DiscoverView: View {
         } else {
             joinedSocietyIds.insert(societyId)
         }
+        SavedItemsStore.saveJoinedSocietyIds(joinedSocietyIds)
     }
 }
 
@@ -181,7 +185,6 @@ private struct SocietyDetailView: View {
 }
 
 #Preview {
-    NavigationStack {
-        DiscoverView()
-    }
+    MainTabView()
+        .environment(AppState())
 }

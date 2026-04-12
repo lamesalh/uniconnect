@@ -1,16 +1,17 @@
-//
-//  HomeView.swift
-//  MobileAppUniConnect
-//
-//  Created by lames on 06/04/2026.
-//
+// Home screen: List + ForEach from the List lab, filters with @State, RSVPs saved with UserDefaults.
 
+import MapKit
 import SwiftUI
 
 struct HomeView: View {
-    private let events = EventItem.sampleFeed
+    @Environment(JSONCatalog.self) private var catalog
+
     @State private var selectedCategory = "All"
-    @State private var rsvpEventIds: Set<UUID> = []
+    @State private var rsvpEventIds: Set<String> = []
+
+    private var events: [EventItem] {
+        catalog.events
+    }
 
     private var categories: [String] {
         ["All"] + Array(Set(events.map(\.category))).sorted()
@@ -23,6 +24,14 @@ struct HomeView: View {
 
     var body: some View {
         List {
+            if let notice = catalog.loadNotice {
+                Section {
+                    Text(notice)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
             Section {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
@@ -92,6 +101,12 @@ struct HomeView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("Home")
         .navigationBarTitleDisplayMode(.large)
+        .onAppear {
+            rsvpEventIds = SavedItemsStore.loadRsvpEventIds()
+        }
+        .refreshable {
+            catalog.reloadFromBundle()
+        }
     }
 
     private func quickActionButton(title: String, symbol: String) -> some View {
@@ -108,12 +123,13 @@ struct HomeView: View {
         .buttonStyle(.plain)
     }
 
-    private func toggleRSVP(for eventId: UUID) {
+    private func toggleRSVP(for eventId: String) {
         if rsvpEventIds.contains(eventId) {
             rsvpEventIds.remove(eventId)
         } else {
             rsvpEventIds.insert(eventId)
         }
+        SavedItemsStore.saveRsvpEventIds(rsvpEventIds)
     }
 }
 
@@ -203,6 +219,29 @@ private struct EventDetailView: View {
                 Label("\(seatsRemaining) seats remaining", systemImage: "person.2")
             }
 
+            if let coordinate = event.coordinate {
+                Section("Map") {
+                    Map(initialPosition: .region(
+                        MKCoordinateRegion(
+                            center: coordinate,
+                            span: MKCoordinateSpan(latitudeDelta: 0.012, longitudeDelta: 0.012)
+                        )
+                    )) {
+                        Annotation(event.title, coordinate: coordinate) {
+                            Image(systemName: "mappin.circle.fill")
+                                .font(.title2)
+                                .foregroundStyle(Theme.accent)
+                        }
+                    }
+                    .frame(height: 168)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+                    Text("Pin uses latitude/longitude from events.json (maps lab style).")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
             Section {
                 Button(isRSVPed ? "Cancel RSVP" : "RSVP to Event") {
                     onToggleRSVP()
@@ -216,9 +255,7 @@ private struct EventDetailView: View {
     }
 }
 
-
 #Preview {
-    NavigationStack {
-        HomeView()
-    }
+    MainTabView()
+        .environment(AppState())
 }

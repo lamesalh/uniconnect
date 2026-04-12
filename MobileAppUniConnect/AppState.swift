@@ -1,22 +1,21 @@
-//
-//  AppState.swift
-//  MobileAppUniConnect
-//
-//  Created by lames on 06/04/2026.
-//
-
 import Observation
 
-/// Central application state for authentication flow. Replace with Firebase session when integrated.
 @Observable
 final class AppState {
     private(set) var isAuthenticated = false
+    private(set) var sessionUserId: String?
+    private(set) var displayEmail: String?
 
-    func completeSignIn() {
+    func completeSignIn(sessionUserId: String, displayEmail: String?) {
+        self.sessionUserId = sessionUserId
+        self.displayEmail = displayEmail
         isAuthenticated = true
     }
 
     func signOut() {
+        AuthenticationCoordinator.signOutEverywhere()
+        sessionUserId = nil
+        displayEmail = nil
         isAuthenticated = false
     }
 }

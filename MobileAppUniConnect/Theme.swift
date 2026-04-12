@@ -1,5 +1,3 @@
-// Shared spacing, colours, and a couple of reusable button/card looks so the app feels consistent.
-
 import SwiftUI
 
 enum Theme {

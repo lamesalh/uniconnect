@@ -1,9 +1,4 @@
-//
-//  MobileAppUniConnectApp.swift
-//  MobileAppUniConnect
-//
-//  Created by lames on 06/04/2026.
-//
+// App entry point — starts ContentView inside the main window (standard SwiftUI @main pattern from the labs).
 
 import SwiftUI
 
