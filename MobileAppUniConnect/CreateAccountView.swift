@@ -1,5 +1,7 @@
-
 import SwiftUI
+#if canImport(FirebaseAuth)
+import FirebaseAuth
+#endif
 
 struct CreateAccountView: View {
     @Environment(AppState.self) private var appState
@@ -18,7 +20,7 @@ struct CreateAccountView: View {
                     .font(.title2.weight(.semibold))
                     .padding(.bottom, 4)
 
-                accountField(title: "Email") {
+                LabeledFormField(title: "Email") {
                     TextField("name@university.ac.uk", text: $email)
                         .textContentType(.emailAddress)
                         .keyboardType(.emailAddress)
@@ -26,12 +28,12 @@ struct CreateAccountView: View {
                         .autocorrectionDisabled()
                 }
 
-                accountField(title: "Choose password") {
+                LabeledFormField(title: "Choose password") {
                     SecureField("Password", text: $password)
                         .textContentType(.newPassword)
                 }
 
-                accountField(title: "Repeat password") {
+                LabeledFormField(title: "Repeat password") {
                     SecureField("Repeat password", text: $confirmPassword)
                         .textContentType(.newPassword)
                 }
@@ -70,16 +72,6 @@ struct CreateAccountView: View {
         }
     }
 
-    private func accountField<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
-            content()
-                .formFieldChrome()
-        }
-    }
-
     private func attemptCreateAccount() {
         Task { @MainActor in
             let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -97,18 +89,25 @@ struct CreateAccountView: View {
             }
             isBusy = true
             errorMessage = nil
-            let result = AuthenticationCoordinator.register(
-                email: trimmed,
-                password: password,
-                confirmPassword: confirmPassword
-            )
-            isBusy = false
-            switch result {
-            case .success(let uid):
-                appState.completeSignIn(sessionUserId: uid, displayEmail: trimmed)
-            case .failure(let error):
-                errorMessage = error.localizedDescription
+#if canImport(FirebaseAuth)
+            Auth.auth().createUser(withEmail: trimmed, password: password) { result, error in
+                Task { @MainActor in
+                    isBusy = false
+                    if let error {
+                        errorMessage = error.localizedDescription
+                        return
+                    }
+                    guard let user = result?.user else {
+                        errorMessage = "Account creation failed. Please try again."
+                        return
+                    }
+                    appState.completeSignIn(sessionUserId: user.uid, displayEmail: user.email ?? trimmed)
+                }
             }
+#else
+            isBusy = false
+            errorMessage = "Firebase Auth is not linked yet. Add FirebaseAuth package first."
+#endif
         }
     }
 }

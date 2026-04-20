@@ -1,6 +1,7 @@
-// Email + password sign-in; checks are duplicated lightly here for instant feedback before hitting the backend enum.
-
 import SwiftUI
+#if canImport(FirebaseAuth)
+import FirebaseAuth
+#endif
 
 struct SignInView: View {
     @Environment(AppState.self) private var appState
@@ -18,7 +19,7 @@ struct SignInView: View {
                     .font(.title2.weight(.semibold))
                     .padding(.bottom, 4)
 
-                LabeledField(title: "Email") {
+                LabeledFormField(title: "Email") {
                     TextField("name@university.ac.uk", text: $email)
                         .textContentType(.username)
                         .keyboardType(.emailAddress)
@@ -26,7 +27,7 @@ struct SignInView: View {
                         .autocorrectionDisabled()
                 }
 
-                LabeledField(title: "Password") {
+                LabeledFormField(title: "Password") {
                     SecureField("Password", text: $password)
                         .textContentType(.password)
                 }
@@ -78,29 +79,25 @@ struct SignInView: View {
             }
             isBusy = true
             errorMessage = nil
-            let result = AuthenticationCoordinator.signIn(email: trimmed, password: password)
-            isBusy = false
-            switch result {
-            case .success(let uid):
-                appState.completeSignIn(sessionUserId: uid, displayEmail: trimmed)
-            case .failure(let error):
-                errorMessage = error.localizedDescription
+#if canImport(FirebaseAuth)
+            Auth.auth().signIn(withEmail: trimmed, password: password) { result, error in
+                Task { @MainActor in
+                    isBusy = false
+                    if let error {
+                        errorMessage = error.localizedDescription
+                        return
+                    }
+                    guard let user = result?.user else {
+                        errorMessage = "Sign in failed. Please try again."
+                        return
+                    }
+                    appState.completeSignIn(sessionUserId: user.uid, displayEmail: user.email ?? trimmed)
+                }
             }
-        }
-    }
-}
-
-private struct LabeledField<Content: View>: View {
-    let title: String
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
-            content()
-                .formFieldChrome()
+#else
+            isBusy = false
+            errorMessage = "Firebase Auth is not linked yet. Add FirebaseAuth package first."
+#endif
         }
     }
 }

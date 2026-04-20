@@ -1,10 +1,9 @@
-// Tab bar after login: each tab has its own NavigationStack. JSONCatalog is shared with .environment (from module examples).
-
+import SwiftData
 import SwiftUI
 
 struct MainTabView: View {
     @State private var selectedTab: Tab = .home
-    @State private var catalog = JSONCatalog()
+    @State private var catalog = CampusJSON()
 
     enum Tab: Hashable {
         case home
@@ -19,7 +18,7 @@ struct MainTabView: View {
                 HomeView()
             }
             .tabItem {
-                Label("Home", systemImage: selectedTab == .home ? "house.fill" : "house")
+                Label("What’s on", systemImage: selectedTab == .home ? "calendar.circle.fill" : "calendar.circle")
             }
             .tag(Tab.home)
 
@@ -27,7 +26,7 @@ struct MainTabView: View {
                 DiscoverView()
             }
             .tabItem {
-                Label("Discover", systemImage: selectedTab == .discover ? "sparkle.magnifyingglass" : "magnifyingglass")
+                Label("Societies", systemImage: selectedTab == .discover ? "person.3.fill" : "person.3")
             }
             .tag(Tab.discover)
 
@@ -35,7 +34,7 @@ struct MainTabView: View {
                 CalendarView()
             }
             .tabItem {
-                Label("Calendar", systemImage: selectedTab == .calendar ? "calendar.circle.fill" : "calendar")
+                Label("Planner", systemImage: selectedTab == .calendar ? "calendar.badge.clock" : "calendar")
             }
             .tag(Tab.calendar)
 
@@ -43,15 +42,14 @@ struct MainTabView: View {
                 AccountView()
             }
             .tabItem {
-                Label("Account", systemImage: selectedTab == .account ? "person.crop.circle.fill" : "person")
+                Label("You", systemImage: selectedTab == .account ? "person.crop.circle.fill" : "person")
             }
             .tag(Tab.account)
         }
         .tint(Theme.accent)
-        .animation(.easeInOut(duration: 0.18), value: selectedTab)
         .environment(catalog)
         .task {
-            catalog.reloadFromBundle()
+            catalog.reloadFromFirestore()
         }
     }
 }
@@ -59,4 +57,5 @@ struct MainTabView: View {
 #Preview {
     MainTabView()
         .environment(AppState())
+        .modelContainer(PreviewDatabase.inMemory)
 }

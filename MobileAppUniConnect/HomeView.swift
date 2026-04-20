@@ -1,135 +1,138 @@
-// Home screen: List + ForEach from the List lab, filters with @State, RSVPs saved with UserDefaults.
-
-import MapKit
+import SwiftData
 import SwiftUI
 
 struct HomeView: View {
-    @Environment(JSONCatalog.self) private var catalog
+    @Environment(CampusJSON.self) private var catalog
+    @Environment(\.modelContext) private var modelContext
+    @Query private var rsvpRecords: [EventRSVPRecord]
+    @Query private var membershipRows: [SocietyMembershipRecord]
+
+    @AppStorage("welcomeWantsReminders") private var wantsReminders = false
+    @AppStorage("welcomeWantsSocietyAlerts") private var wantsSocietyHighlights = true
 
     @State private var selectedCategory = "All"
-    @State private var rsvpEventIds: Set<String> = []
 
-    private var events: [EventItem] {
-        catalog.events
+    private var rsvpIds: Set<String> { Set(rsvpRecords.map(\.eventId)) }
+    private var joinedSocietyIds: Set<UUID> {
+        Set(membershipRows.compactMap { UUID(uuidString: $0.societyIdString) })
     }
 
-    private var categories: [String] {
-        ["All"] + Array(Set(events.map(\.category))).sorted()
+    private var joinedSocieties: [SocietySummary] {
+        catalog.societies.filter { joinedSocietyIds.contains($0.id) }
     }
 
-    private var filteredEvents: [EventItem] {
-        guard selectedCategory != "All" else { return events }
-        return events.filter { $0.category == selectedCategory }
+    private var events: [EventItem] { catalog.events }
+    private var categories: [String] { ["All"] + Array(Set(events.map(\.category))).sorted() }
+    private var filtered: [EventItem] {
+        selectedCategory == "All" ? events : events.filter { $0.category == selectedCategory }
     }
 
     var body: some View {
         List {
-            if let notice = catalog.loadNotice {
+            if wantsReminders, !rsvpIds.isEmpty {
                 Section {
-                    Text(notice)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    Label {
+                        Text("You’re down for \(rsvpIds.count) \(rsvpIds.count == 1 ? "event" : "events") — check dates in the list.")
+                    } icon: {
+                        Image(systemName: "bell")
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                } header: {
+                    Text("Reminders")
                 }
             }
 
-            Section {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        HomeStatCard(
-                            symbol: "calendar.badge.clock",
-                            title: "Upcoming",
-                            value: "\(filteredEvents.count)"
-                        )
-                        HomeStatCard(
-                            symbol: "checkmark.circle",
-                            title: "RSVP",
-                            value: "\(rsvpEventIds.count)"
-                        )
+            if wantsSocietyHighlights, !joinedSocieties.isEmpty {
+                Section {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 12) {
+                            ForEach(joinedSocieties) { society in
+                                NavigationLink {
+                                    SocietyDetailScreen(
+                                        society: society,
+                                        isJoined: true,
+                                        onToggleJoin: { toggleSocietyJoin(society.id) }
+                                    )
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(society.name)
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundStyle(.primary)
+                                            .lineLimit(2)
+                                        Text("\(society.upcomingEvents) events")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .padding(12)
+                                    .frame(width: 160, alignment: .leading)
+                                    .background(Theme.groupedSurface())
+                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.vertical, 4)
                     }
-
-                    HStack(spacing: 10) {
-                        quickActionButton(title: "Campus", symbol: "building.2")
-                        quickActionButton(title: "Academic", symbol: "book")
-                        quickActionButton(title: "Sport", symbol: "figure.run")
-                    }
+                } header: {
+                    Text("Your societies")
+                } footer: {
+                    Text("Turn this off in Welcome or Account if you want a calmer Home.")
+                        .font(.caption)
                 }
-                .padding(.vertical, 4)
-            } header: {
-                Text("Overview")
+            }
+
+            if let notice = catalog.loadNotice {
+                Section { Text(notice).font(.footnote).foregroundStyle(.secondary) }
             }
 
             Section {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        ForEach(categories, id: \.self) { category in
-                            CategoryChip(
-                                title: category,
-                                isSelected: selectedCategory == category
-                            ) {
-                                selectedCategory = category
+                        ForEach(categories, id: \.self) { cat in
+                            FilterPill(title: cat, isSelected: selectedCategory == cat) {
+                                selectedCategory = cat
                             }
                         }
                     }
                     .padding(.vertical, 4)
                 }
-            } header: {
-                Text("Filter")
-            }
+            } header: { Text("Category") }
 
             Section {
-                ForEach(filteredEvents) { event in
-                    NavigationLink {
-                        EventDetailView(
-                            event: event,
-                            isRSVPed: rsvpEventIds.contains(event.id)
-                        ) {
-                            toggleRSVP(for: event.id)
+                if filtered.isEmpty {
+                    ContentUnavailableView(
+                        "Nothing here",
+                        systemImage: "calendar",
+                        description: Text("Try another category.")
+                    )
+                } else {
+                    ForEach(filtered) { event in
+                        NavigationLink {
+                            EventDetailScreen(event: event)
+                        } label: {
+                            EventRow(event: event, isRSVPed: rsvpIds.contains(event.id))
+                                .cardChrome()
+                                .padding(.vertical, 2)
                         }
-                    } label: {
-                        EventRow(
-                            event: event,
-                            isRSVPed: rsvpEventIds.contains(event.id)
-                        )
-                        .cardChrome()
-                        .padding(.vertical, 3)
                     }
                 }
-            } header: {
-                Text("Upcoming")
-            }
+            } header: { Text("Events") }
         }
         .listStyle(.insetGrouped)
-        .navigationTitle("Home")
+        .navigationTitle("What’s on")
         .navigationBarTitleDisplayMode(.large)
-        .onAppear {
-            rsvpEventIds = SavedItemsStore.loadRsvpEventIds()
-        }
-        .refreshable {
-            catalog.reloadFromBundle()
-        }
+        .refreshable { catalog.reloadFromFirestore() }
     }
 
-    private func quickActionButton(title: String, symbol: String) -> some View {
-        Button {
-            selectedCategory = title
-        } label: {
-            Label(title, systemImage: symbol)
-                .font(.caption.weight(.semibold))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(Theme.groupedSurface())
-                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func toggleRSVP(for eventId: String) {
-        if rsvpEventIds.contains(eventId) {
-            rsvpEventIds.remove(eventId)
+    private func toggleSocietyJoin(_ societyId: UUID) {
+        let key = societyId.uuidString
+        if let row = membershipRows.first(where: { $0.societyIdString == key }) {
+            modelContext.delete(row)
         } else {
-            rsvpEventIds.insert(eventId)
+            modelContext.insert(SocietyMembershipRecord(societyIdString: key))
         }
-        SavedItemsStore.saveRsvpEventIds(rsvpEventIds)
+        try? modelContext.save()
     }
 }
 
@@ -138,14 +141,11 @@ private struct EventRow: View {
     let isRSVPed: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(event.title)
-                        .font(.headline)
-                    Text(event.societyName)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(event.title).font(.headline)
+                    Text(event.societyName).font(.subheadline).foregroundStyle(.secondary)
                     HStack {
                         Label(event.dateSummary, systemImage: "clock")
                         Spacer(minLength: 0)
@@ -154,108 +154,17 @@ private struct EventRow: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 }
-                Spacer(minLength: 8)
                 if isRSVPed {
-                    Text("RSVP")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.green)
+                    Text("Going").font(.caption.weight(.semibold)).foregroundStyle(.green)
                 }
             }
         }
-        .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
-    }
-}
-
-private struct HomeStatCard: View {
-    let symbol: String
-    let title: String
-    let value: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: symbol)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Theme.accent)
-            Text(value)
-                .font(.title3.weight(.bold))
-            Text(title)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardChrome()
-    }
-}
-
-private struct EventDetailView: View {
-    let event: EventItem
-    let isRSVPed: Bool
-    let onToggleRSVP: () -> Void
-
-    private var seatsRemaining: Int {
-        event.attendeeLimit - event.currentAttendees
-    }
-
-    var body: some View {
-        List {
-            Section("Overview") {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(event.title)
-                        .font(.title3.weight(.semibold))
-                    Text(event.societyName)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                    Text(event.details)
-                        .font(.body)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.vertical, 4)
-            }
-
-            Section("Details") {
-                Label(event.dateSummary, systemImage: "clock")
-                Label(event.locationSummary, systemImage: "mappin.and.ellipse")
-                Label("\(seatsRemaining) seats remaining", systemImage: "person.2")
-            }
-
-            if let coordinate = event.coordinate {
-                Section("Map") {
-                    Map(initialPosition: .region(
-                        MKCoordinateRegion(
-                            center: coordinate,
-                            span: MKCoordinateSpan(latitudeDelta: 0.012, longitudeDelta: 0.012)
-                        )
-                    )) {
-                        Annotation(event.title, coordinate: coordinate) {
-                            Image(systemName: "mappin.circle.fill")
-                                .font(.title2)
-                                .foregroundStyle(Theme.accent)
-                        }
-                    }
-                    .frame(height: 168)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-
-                    Text("Pin uses latitude/longitude from events.json (maps lab style).")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            Section {
-                Button(isRSVPed ? "Cancel RSVP" : "RSVP to Event") {
-                    onToggleRSVP()
-                }
-                .foregroundStyle(isRSVPed ? .red : Theme.accent)
-            }
-        }
-        .listStyle(.insetGrouped)
-        .navigationTitle("Event")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 #Preview {
     MainTabView()
         .environment(AppState())
+        .modelContainer(PreviewDatabase.inMemory)
 }
