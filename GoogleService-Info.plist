@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>API_KEY</key>
+	<string>AIzaSyARiS85U6N1gA3jHjc66zGsD2kLGiM8TBQ</string>
+	<key>GCM_SENDER_ID</key>
+	<string>662479492915</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.uniconnect.MobileAppUniConnect</string>
+	<key>PROJECT_ID</key>
+	<string>fir-project-2123a</string>
+	<key>STORAGE_BUCKET</key>
+	<string>fir-project-2123a.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:662479492915:ios:764629e448083dddee5046</string>
+</dict>
+</plist>
