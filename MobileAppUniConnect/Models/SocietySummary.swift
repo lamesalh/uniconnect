@@ -1,5 +1,3 @@
-// One society card from societies.json; sampleList mirrors that shape if the bundle file can’t be read.
-
 import Foundation
 
 struct SocietySummary: Identifiable, Hashable, Codable {
@@ -8,41 +6,25 @@ struct SocietySummary: Identifiable, Hashable, Codable {
     let category: String
     let memberCount: Int
     let shortDescription: String
-    let upcomingEvents: Int
+    var upcomingEvents: Int
 }
 
 extension SocietySummary {
     static let sampleList: [SocietySummary] = [
         SocietySummary(
-            id: UUID(),
+            id: UUID(uuidString: "550E8400-E29B-41D4-A716-446655440001")!,
             name: "Photography Collective",
             category: "Arts",
             memberCount: 138,
-            shortDescription: "Weekend walks around the canal quarter, darkroom tasters, and termly print swaps.",
-            upcomingEvents: 3
-        ),
-        SocietySummary(
-            id: UUID(),
-            name: "Civil Engineering Forum",
-            category: "Academic",
-            memberCount: 94,
-            shortDescription: "Site visits, CAD clinics, and employer panels focused on infrastructure and transport.",
-            upcomingEvents: 4
-        ),
-        SocietySummary(
-            id: UUID(),
-            name: "Futsal Club",
-            category: "Sport",
-            memberCount: 61,
-            shortDescription: "Indoor five-a-side leagues, mixed-ability training, and away fixtures in the Midlands.",
+            shortDescription: "Canal walks, film nights, and chill darkroom sessions — borrow a camera if you don’t own one yet.",
             upcomingEvents: 2
         ),
         SocietySummary(
-            id: UUID(),
-            name: "Start-up Studio",
-            category: "Careers",
-            memberCount: 77,
-            shortDescription: "Lean canvas workshops, alumni office hours, and pitch nights with local founders.",
+            id: UUID(uuidString: "550E8400-E29B-41D4-A716-446655440002")!,
+            name: "STEM Society",
+            category: "Academic",
+            memberCount: 156,
+            shortDescription: "Coding cafés, hack-ish weekends (low pressure), and seniors who remember struggling with the same labs.",
             upcomingEvents: 2
         ),
     ]

@@ -1,7 +1,6 @@
-
 import SwiftUI
 
-struct CategoryChip: View {
+struct FilterPill: View {
     let title: String
     let isSelected: Bool
     let onTap: () -> Void

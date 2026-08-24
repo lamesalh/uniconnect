@@ -1,9 +1,8 @@
-import SwiftData
 import SwiftUI
 
 struct MainTabView: View {
+    @StateObject private var firestoreService = FirestoreService()
     @State private var selectedTab: Tab = .home
-    @State private var catalog = CampusJSON()
 
     enum Tab: Hashable {
         case home
@@ -42,20 +41,20 @@ struct MainTabView: View {
                 AccountView()
             }
             .tabItem {
-                Label("You", systemImage: selectedTab == .account ? "person.crop.circle.fill" : "person")
+                Label("You", systemImage: selectedTab == .account ? "person.crop.circle.fill" : "person.crop.circle")
             }
             .tag(Tab.account)
         }
         .tint(Theme.accent)
-        .environment(catalog)
+        .environmentObject(firestoreService)
         .task {
-            catalog.reloadFromFirestore()
+            firestoreService.reloadCatalog()
         }
     }
 }
 
 #Preview {
     MainTabView()
+        .environmentObject(DeviceStore())
         .environment(AppState())
-        .modelContainer(PreviewDatabase.inMemory)
 }

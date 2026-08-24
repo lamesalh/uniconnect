@@ -1,13 +1,13 @@
-// One row from events.json — Codable keys match the file; optional lat/long power the Map tab and distance line.
-
 import CoreLocation
 import Foundation
 
 struct EventItem: Identifiable, Hashable, Codable {
     let id: String
     let title: String
+    let societyId: String?
     let societyName: String
     let dateSummary: String
+    let calendarDate: String?
     let locationSummary: String
     let details: String
     let category: String
@@ -20,61 +20,46 @@ struct EventItem: Identifiable, Hashable, Codable {
         guard let latitude, let longitude else { return nil }
         return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
     }
+
+    var plannerDay: Date? {
+        guard let calendarDate, !calendarDate.isEmpty else { return nil }
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withFullDate]
+        return f.date(from: calendarDate)
+    }
 }
 
 extension EventItem {
     static let sampleFeed: [EventItem] = [
         EventItem(
-            id: "sample-freshers-market",
-            title: "Campus societies fair",
+            id: "evt-guild-fair",
+            title: "Give It a Go fair",
+            societyId: "550E8400-E29B-41D4-A716-446655440009",
             societyName: "Students' Guild",
-            dateSummary: "Wed 24 Sep, 11:00",
-            locationSummary: "Main quad, city campus",
-            details: "Meet committee members from sports clubs, subject societies, and volunteering groups. Trams stop nearby; indoor backup if the weather turns.",
+            dateSummary: "Wed 24 Sep, 10:00",
+            calendarDate: "2025-09-24",
+            locationSummary: "Students' Union plaza",
+            details: "Stalls from most societies in one place — grab a free tote, ask awkward questions, and find your people before lectures get serious.",
             category: "Campus",
-            attendeeLimit: 520,
-            currentAttendees: 340,
+            attendeeLimit: 400,
+            currentAttendees: 260,
             latitude: 52.9538,
             longitude: -1.1542
         ),
         EventItem(
-            id: "sample-python-lab",
-            title: "Intro coding lab",
+            id: "evt-stem-python",
+            title: "Python basics for nervous beginners",
+            societyId: "550E8400-E29B-41D4-A716-446655440002",
             societyName: "STEM Society",
             dateSummary: "Mon 29 Sep, 17:30",
-            locationSummary: "Computing lab block",
-            details: "Hands-on session on variables, lists, and reading simple datasets. Laptops provided; bring your student card for room access.",
+            calendarDate: "2025-09-29",
+            locationSummary: "STEM lab, Q building",
+            details: "No experience needed — we’ll install everything together and build a tiny project you can actually show your coursemates.",
             category: "Academic",
-            attendeeLimit: 72,
-            currentAttendees: 58,
+            attendeeLimit: 40,
+            currentAttendees: 32,
             latitude: 52.9525,
             longitude: -1.1530
-        ),
-        EventItem(
-            id: "sample-parkrun-style",
-            title: "Community 5K social run",
-            societyName: "Running Club",
-            dateSummary: "Sat 4 Oct, 09:30",
-            locationSummary: "Riverside path meeting point",
-            details: "Easy pace, all welcome. Route stays on lit paths; marshals at junctions. Optional brunch nearby after the finish.",
-            category: "Sport",
-            attendeeLimit: 180,
-            currentAttendees: 96,
-            latitude: 52.9480,
-            longitude: -1.1450
-        ),
-        EventItem(
-            id: "sample-portfolio-clinic",
-            title: "Portfolio feedback studio",
-            societyName: "Creative Arts Society",
-            dateSummary: "Thu 9 Oct, 15:00",
-            locationSummary: "Studio wing, arts building",
-            details: "Short desk crits for placement and internship applications. Bring a PDF or sketchbook; slots are first-come on the day.",
-            category: "Careers",
-            attendeeLimit: 44,
-            currentAttendees: 31,
-            latitude: 52.9555,
-            longitude: -1.1580
         ),
     ]
 }

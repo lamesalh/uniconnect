@@ -17,7 +17,7 @@
                BlueprintIdentifier = "E68F798A9A7F474EA384895B"
                BuildableName = "MobileAppUniConnect.app"
                BlueprintName = "MobileAppUniConnect"
-               ReferencedContainer = "container:GoogleService-Info.plist.xcodeproj">
+               ReferencedContainer = "container:MobileAppUniConnect.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -46,7 +46,7 @@
             BlueprintIdentifier = "E68F798A9A7F474EA384895B"
             BuildableName = "MobileAppUniConnect.app"
             BlueprintName = "MobileAppUniConnect"
-            ReferencedContainer = "container:GoogleService-Info.plist.xcodeproj">
+            ReferencedContainer = "container:MobileAppUniConnect.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -63,7 +63,7 @@
             BlueprintIdentifier = "E68F798A9A7F474EA384895B"
             BuildableName = "MobileAppUniConnect.app"
             BlueprintName = "MobileAppUniConnect"
-            ReferencedContainer = "container:GoogleService-Info.plist.xcodeproj">
+            ReferencedContainer = "container:MobileAppUniConnect.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

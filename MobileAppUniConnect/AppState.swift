@@ -15,6 +15,7 @@ final class AppState {
             isAuthenticated = true
             sessionUserId = user.uid
             displayEmail = user.email
+    
         }
 #endif
     }

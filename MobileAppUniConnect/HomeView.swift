@@ -1,27 +1,19 @@
-import SwiftData
 import SwiftUI
 
 struct HomeView: View {
-    @Environment(CampusJSON.self) private var catalog
-    @Environment(\.modelContext) private var modelContext
-    @Query private var rsvpRecords: [EventRSVPRecord]
-    @Query private var membershipRows: [SocietyMembershipRecord]
+    @EnvironmentObject private var firestoreService: FirestoreService
+    @EnvironmentObject private var deviceStore: DeviceStore
 
     @AppStorage("welcomeWantsReminders") private var wantsReminders = false
     @AppStorage("welcomeWantsSocietyAlerts") private var wantsSocietyHighlights = true
 
     @State private var selectedCategory = "All"
 
-    private var rsvpIds: Set<String> { Set(rsvpRecords.map(\.eventId)) }
-    private var joinedSocietyIds: Set<UUID> {
-        Set(membershipRows.compactMap { UUID(uuidString: $0.societyIdString) })
-    }
-
     private var joinedSocieties: [SocietySummary] {
-        catalog.societies.filter { joinedSocietyIds.contains($0.id) }
+        firestoreService.societies.filter { deviceStore.isJoined(societyId: $0.id) }
     }
 
-    private var events: [EventItem] { catalog.events }
+    private var events: [EventItem] { firestoreService.events }
     private var categories: [String] { ["All"] + Array(Set(events.map(\.category))).sorted() }
     private var filtered: [EventItem] {
         selectedCategory == "All" ? events : events.filter { $0.category == selectedCategory }
@@ -29,10 +21,10 @@ struct HomeView: View {
 
     var body: some View {
         List {
-            if wantsReminders, !rsvpIds.isEmpty {
+            if wantsReminders, !deviceStore.rsvpEventIds.isEmpty {
                 Section {
                     Label {
-                        Text("You’re down for \(rsvpIds.count) \(rsvpIds.count == 1 ? "event" : "events") — check dates in the list.")
+                        Text("You’re down for \(deviceStore.rsvpEventIds.count) \(deviceStore.rsvpEventIds.count == 1 ? "event" : "events") — check dates in the list.")
                     } icon: {
                         Image(systemName: "bell")
                     }
@@ -52,7 +44,7 @@ struct HomeView: View {
                                     SocietyDetailScreen(
                                         society: society,
                                         isJoined: true,
-                                        onToggleJoin: { toggleSocietyJoin(society.id) }
+                                        onToggleJoin: { deviceStore.toggleJoined(societyId: society.id) }
                                     )
                                 } label: {
                                     VStack(alignment: .leading, spacing: 4) {
@@ -82,7 +74,7 @@ struct HomeView: View {
                 }
             }
 
-            if let notice = catalog.loadNotice {
+            if let notice = firestoreService.loadNotice {
                 Section { Text(notice).font(.footnote).foregroundStyle(.secondary) }
             }
 
@@ -111,7 +103,7 @@ struct HomeView: View {
                         NavigationLink {
                             EventDetailScreen(event: event)
                         } label: {
-                            EventRow(event: event, isRSVPed: rsvpIds.contains(event.id))
+                            EventRow(event: event, isRSVPed: deviceStore.isRSVPed(eventId: event.id))
                                 .cardChrome()
                                 .padding(.vertical, 2)
                         }
@@ -122,17 +114,7 @@ struct HomeView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("What’s on")
         .navigationBarTitleDisplayMode(.large)
-        .refreshable { catalog.reloadFromFirestore() }
-    }
-
-    private func toggleSocietyJoin(_ societyId: UUID) {
-        let key = societyId.uuidString
-        if let row = membershipRows.first(where: { $0.societyIdString == key }) {
-            modelContext.delete(row)
-        } else {
-            modelContext.insert(SocietyMembershipRecord(societyIdString: key))
-        }
-        try? modelContext.save()
+        .refreshable { firestoreService.reloadCatalog() }
     }
 }
 
@@ -165,6 +147,7 @@ private struct EventRow: View {
 
 #Preview {
     MainTabView()
+        .environmentObject(FirestoreService())
+        .environmentObject(DeviceStore())
         .environment(AppState())
-        .modelContainer(PreviewDatabase.inMemory)
 }

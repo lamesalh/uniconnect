@@ -64,6 +64,21 @@ struct FormFieldStyle: ViewModifier {
     }
 }
 
+struct LabeledFormField<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.secondary)
+            content()
+                .formFieldChrome()
+        }
+    }
+}
+
 extension View {
     func formFieldChrome() -> some View {
         modifier(FormFieldStyle())

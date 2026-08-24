@@ -94,7 +94,7 @@ struct CreateAccountView: View {
                 Task { @MainActor in
                     isBusy = false
                     if let error {
-                        errorMessage = error.localizedDescription
+                        errorMessage = AuthErrorMessage.from(error)
                         return
                     }
                     guard let user = result?.user else {

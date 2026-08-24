@@ -1,37 +1,31 @@
-// Starts the app. Keeps RSVPs, joins, and profile on this phone.
-
-import SwiftData
 import SwiftUI
-#if canImport(FirebaseCore)
 import FirebaseCore
-#endif
 
 @main
 struct MobileAppUniConnectApp: App {
     init() {
-#if canImport(FirebaseCore)
-        FirebaseApp.configure()
-#endif
+        configureFirebaseSafely()
     }
-
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            EventRSVPRecord.self,
-            SocietyMembershipRecord.self,
-            UserProfileRecord.self,
-        ])
-        let configuration = ModelConfiguration(isStoredInMemoryOnly: false)
-        do {
-            return try ModelContainer(for: schema, configurations: [configuration])
-        } catch {
-            fatalError("Could not open SwiftData store: \(error.localizedDescription)")
-        }
-    }()
 
     var body: some Scene {
         WindowGroup {
             ContentView()
         }
-        .modelContainer(sharedModelContainer)
+    }
+
+    private func configureFirebaseSafely() {
+        guard FirebaseApp.app() == nil else { return }
+
+        guard let plistPath = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") else {
+            print("Firebase skipped: GoogleService-Info.plist is not in app bundle resources.")
+            return
+        }
+
+        guard let options = FirebaseOptions(contentsOfFile: plistPath) else {
+            print("Firebase skipped: GoogleService-Info.plist could not be parsed.")
+            return
+        }
+
+        FirebaseApp.configure(options: options)
     }
 }
